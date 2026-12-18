@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>24sanサーバー ランク診断 - 完全超派手Ver</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+--bg: #080a0f;
+--panel: #151b24;
+--panel-border: #3a4759;
+--text: #f3f6fb;
+--muted: #98a6b8;
+--accent: #55e287;
+}
+* { box-sizing: border-box; }
+body {
+margin: 0;
+min-height: 100vh;
+background:
+radial-gradient(circle at 20% 20%, #16241d 0%, transparent 45%),
+radial-gradient(circle at 80% 80%, #141c2f 0%, transparent 45%),
+var(--bg);
+color: var(--text);
+font-family: "Noto Sans JP", sans-serif;
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 18px;
+overflow-x: hidden;
+}
+body.shake {
+animation: screenShake 0.65s cubic-bezier(.36,.07,.19,.97) both;
+}
+@keyframes screenShake {
+0%, 100% { transform: translate(0, 0); }
+8% { transform: translate(-14px, 8px) rotate(-1deg); }
+16% { transform: translate(14px, -10px) rotate(1.1deg); }
+24% { transform: translate(-12px, -8px) rotate(-0.8deg); }
+32% { transform: translate(12px, 10px) rotate(0.8deg); }
+44% { transform: translate(-9px, 6px); }
+56% { transform: translate(8px, -6px); }
+72% { transform: translate(-4px, 3px); }
+86% { transform: translate(3px, -2px); }
+}
+
+.pixel { font-family: "DotGothic16", monospace; letter-spacing: 0.04em; }
+.wrap { width: 100%; max-width: 620px; position: relative; z-index: 5; }
+.panel {
+background: rgba(21, 27, 36, 0.94);
+border: 2px solid var(--panel-border);
+border-radius: 14px;
+padding: 24px 20px;
+box-shadow: 0 18px 45px rgba(0,0,0,0.65);
+backdrop-filter: blur(6px);
+}
+.hidden { display: none !important; }
+
+.sound-toggle {
+position: fixed;
+top: 12px;
+right: 12px;
+z-index: 50;
+background: rgba(21, 27, 36, 0.9);
+border: 1px solid #475569;
+color: #e2e8f0;
+border-radius: 999px;
+padding: 6px 12px;
+font-size: 0.8rem;
+cursor: pointer;
+}
+
+h1 {
+margin: 0 0 8px;
+font-size: 1.75rem;
+text-align: center;
+color: var(--accent);
+text-shadow: 0 2px 0 #0c2b16, 0 0 18px rgba(85,226,135,0.45);
+}
+.sub {
+text-align: center;
+color: var(--muted);
+font-size: 0.9rem;
+margin: 0 0 20px;
+line-height: 1.6;
+}
+.form-group { margin-bottom: 16px; }
+.form-group label {
+display: block;
+font-size: 0.9rem;
+font-weight: 700;
+margin-bottom: 8px;
+color: #dbe4f0;
+}
+.text-input {
+width: 100%;
+padding: 12px 14px;
+border-radius: 8px;
+border: 2px solid #3d4c61;
+background: #0d1218;
+color: var(--text);
+font-size: 1rem;
+outline: none;
+}
+.text-input:focus { border-color: var(--accent); }
+
+.upload-area {
+display: flex;
+align-items: center;
+gap: 14px;
+background: #0d1218;
+border: 2px dashed #3d4c61;
+border-radius: 10px;
+padding: 12px;
+cursor: pointer;
+transition: border-color 0.2s;
+}
+.upload-area:hover { border-color: var(--accent); }
+.preview-thumb {
+width: 64px;
+height: 64px;
+border-radius: 8px;
+background: #1f2836;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 1.6rem;
+flex-shrink: 0;
+overflow: hidden;
+}
+.preview-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.upload-text { font-size: 0.88rem; color: var(--muted); line-height: 1.45; }
+.upload-text strong { color: var(--text); display: block; margin-bottom: 2px; }
+
+.btn {
+width: 100%;
+padding: 13px 16px;
+border-radius: 10px;
+border: 2px solid var(--panel-border);
+background: #232e3d;
+color: var(--text);
+font-size: 0.98rem;
+font-weight: 700;
+cursor: pointer;
+transition: transform 0.1s, background 0.15s, border-color 0.15s;
+}
+.btn:hover { background: #2d3c50; border-color: #697d99; }
+.btn:active { transform: scale(0.98); }
+.btn-primary {
+background: #1f7a3f;
+border-color: var(--accent);
+color: #fff;
+font-size: 1.12rem;
+box-shadow: 0 0 18px rgba(85,226,135,0.28);
+}
+.btn-primary:hover { background: #26934c; }
+
+/* 質問画面 */
+.progress {
+display: flex;
+align-items: center;
+gap: 12px;
+margin-bottom: 16px;
+font-size: 0.9rem;
+color: var(--accent);
+}
+.bar-bg {
+flex: 1;
+height: 10px;
+background: #0e1319;
+border-radius: 999px;
+overflow: hidden;
+border: 1px solid #2f3b4c;
+}
+.bar-fill {
+height: 100%;
+width: 0%;
+background: linear-gradient(90deg, #32b862, #82ffad);
+transition: width 0.25s ease;
+}
+.q-title { font-size: 1.18rem; line-height: 1.5; margin: 0 0 16px; }
+.choices { display: flex; flex-direction: column; gap: 8px; }
+.choice-btn {
+text-align: left;
+font-weight: 400;
+font-size: 0.93rem;
+padding: 11px 14px;
+line-height: 1.38;
+}
+.choice-btn:hover { border-color: var(--accent); background: #20312b; }
+.back-row { margin-top: 14px; display: flex; justify-content: flex-start; }
+.btn-ghost {
+width: auto;
+padding: 8px 14px;
+font-size: 0.85rem;
+background: transparent;
+border-color: #394657;
+color: var(--muted);
+}
+
+/* 集中線（サンバースト）背景 */
+#sunburst {
+position: fixed;
+inset: -50%;
+width: 200%;
+height: 200%;
+z-index: 1;
+pointer-events: none;
+opacity: 0;
+transition: opacity 0.5s ease;
+background: repeating-conic-gradient(
+from 0deg,
+var(--burst-color, rgba(255,255,255,0.22)) 0deg 9deg,
+transparent 9deg 20deg
+);
+mask-image: radial-gradient(circle, transparent 8%, black 35%, black 75%, transparent 100%);
+-webkit-mask-image: radial-gradient(circle, transparent 8%, black 35%, black 75%, transparent 100%);
+}
+#sunburst.active {
+opacity: 0.65;
+animation: spinSlow 11s linear infinite;
+}
+@keyframes spinSlow { to { transform: rotate(360deg); } }
+
+/* 超ド派手チャージ演出 */
+.summon-stage { text-align: center; padding: 48px 12px; position: relative; overflow: hidden; }
+.magic-rings {
+position: relative;
+width: 170px;
+height: 170px;
+margin: 0 auto 24px;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+.ring { position: absolute; border-radius: 50%; border: 4px solid transparent; }
+.ring-outer {
+width: 170px; height: 170px;
+border-top-color: #55e287;
+border-bottom-color: #38bdf8;
+animation: spinFast 0.75s linear infinite;
+box-shadow: 0 0 38px rgba(85,226,135,0.65);
+}
+.ring-mid {
+width: 130px; height: 130px;
+border-left-color: #fde047;
+border-right-color: #e879f9;
+animation: spinReverse 0.55s linear infinite;
+box-shadow: 0 0 26px rgba(250,204,21,0.45);
+}
+.ring-inner {
+width: 90px; height: 90px;
+border-top-color: #ff5f6d;
+border-right-color: #fff;
+animation: spinFast 0.4s linear infinite;
+}
+.ring-core {
+width: 58px; height: 58px; border-radius: 50%;
+background: radial-gradient(circle, #fff 0%, #55e287 55%, transparent 100%);
+box-shadow: 0 0 48px #55e287, 0 0 95px #55e287;
+animation: corePulse 0.35s ease-in-out infinite alternate;
+}
+@keyframes spinFast { to { transform: rotate(360deg); } }
+@keyframes spinReverse { to { transform: rotate(-360deg); } }
+@keyframes corePulse { from { transform: scale(0.8); } to { transform: scale(1.32); } }
+.summon-text {
+font-size: 1.55rem;
+font-weight: 900;
+color: #fff;
+text-shadow: 0 0 22px rgba(255,255,255,0.9);
+margin-bottom: 16px;
+letter-spacing: 0.1em;
+}
+.summon-bar {
+width: 88%; max-width: 340px; height: 16px; margin: 0 auto;
+background: #0a0e14; border-radius: 999px; border: 2px solid #64748b; overflow: hidden;
+box-shadow: 0 0 18px rgba(255,255,255,0.18);
+}
+.summon-bar-inner {
+height: 100%; width: 0%;
+background: linear-gradient(90deg, #55e287, #38bdf8, #a855f7, #ef4444, #fde047, #e879f9);
+background-size: 200% 100%;
+animation: barShimmer 0.6s linear infinite;
+}
+@keyframes barShimmer { to { background-position: -200% 0; } }
+
+/* 2連衝撃波・フラッシュ・パーティクル */
+.shockwave {
+position: fixed; left: 50%; top: 50%; width: 40px; height: 40px;
+border-radius: 50%; border: 14px solid #fff;
+transform: translate(-50%, -50%) scale(0); opacity: 0; pointer-events: none; z-index: 900;
+}
+.shockwave.boom { animation: shockwaveAnim 0.85s cubic-bezier(0.1, 0.8, 0.2, 1) forwards; }
+.shockwave.boom-delay { animation: shockwaveAnim 1.05s cubic-bezier(0.1, 0.8, 0.2, 1) 0.12s forwards; }
+@keyframes shockwaveAnim {
+0% { transform: translate(-50%, -50%) scale(0.15); opacity: 1; border-width: 28px; }
+100% { transform: translate(-50%, -50%) scale(40); opacity: 0; border-width: 1px; }
+}
+.flash-overlay {
+position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 999;
+}
+.flash-overlay.active { animation: flashAnim 0.85s ease-out forwards; }
+@keyframes flashAnim {
+0% { opacity: 1; }
+25% { opacity: 0.72; }
+100% { opacity: 0; }
+}
+#particle-layer { position: fixed; inset: 0; pointer-events: none; z-index: 3; overflow: hidden; }
+.particle {
+position: absolute; opacity: 0;
+animation: burst 1.9s cubic-bezier(0.12, 0.75, 0.25, 1) forwards;
+}
+@keyframes burst {
+0% { transform: translate(0, 0) scale(0.4) rotate(0deg); opacity: 1; }
+75% { opacity: 1; }
+100% { transform: translate(var(--tx), var(--ty)) scale(1.35) rotate(var(--rot)); opacity: 0; }
+}
+
+/* 結果バナー */
+.rank-banner {
+text-align: center;
+font-size: 1.25rem;
+font-weight: 900;
+letter-spacing: 0.15em;
+margin-bottom: 18px;
+text-shadow: 0 0 20px currentColor;
+animation: bannerPop 0.6s ease-out both;
+}
+@keyframes bannerPop {
+0% { transform: scale(0.15); opacity: 0; }
+60% { transform: scale(1.25); opacity: 1; }
+100% { transform: scale(1); opacity: 1; }
+}
+
+/* カード本体と超強力オーラ */
+.result-stage {
+perspective: 1200px;
+display: flex;
+justify-content: center;
+margin: 18px 0 32px;
+position: relative;
+}
+.rank-card-wrap {
+position: relative;
+width: 100%;
+max-width: 340px;
+transform-style: preserve-3d;
+}
+.card-aura {
+position: absolute;
+inset: -28px;
+border-radius: 36px;
+filter: blur(32px);
+opacity: 0.94;
+z-index: 0;
+pointer-events: none;
+animation: auraPulse 1.8s ease-in-out infinite alternate;
+}
+@keyframes auraPulse {
+0% { transform: scale(0.95); opacity: 0.8; filter: blur(26px); }
+100% { transform: scale(1.1); opacity: 1; filter: blur(38px); }
+}
+
+.rank-card {
+position: relative;
+z-index: 2;
+width: 100%;
+border-radius: 18px;
+padding: 11px;
+overflow: hidden;
+transform-style: preserve-3d;
+transition: transform 0.15s ease-out;
+}
+.rank-card.reveal {
+animation: cardDropIn 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes cardDropIn {
+0% { opacity: 0; transform: scale(0.12) rotateY(720deg) rotateZ(-18deg); }
+58% { opacity: 1; transform: scale(1.14) rotateY(-14deg) rotateZ(2deg); }
+100% { opacity: 1; transform: scale(1) rotateY(0deg) rotateZ(0deg); }
+}
+.rank-card::before {
+content: "";
+position: absolute;
+inset: -60%;
+background: linear-gradient(
+120deg,
+rgba(255,255,255,0) 32%,
+rgba(255,255,255,0.75) 48%,
+rgba(255,255,255,0.22) 56%,
+rgba(255,255,255,0) 70%
+);
+transform: rotate(15deg) translateX(-120%);
+animation: shine 2.2s infinite ease-in-out;
+pointer-events: none;
+z-index: 4;
+}
+@keyframes shine {
+0% { transform: rotate(15deg) translateX(-120%); }
+50% { transform: rotate(15deg) translateX(120%); }
+100% { transform: rotate(15deg) translateX(120%); }
+}
+
+.card-inner {
+position: relative;
+z-index: 2;
+background: linear-gradient(180deg, rgba(13,17,24,0.88) 0%, rgba(8,10,15,0.95) 100%);
+border-radius: 12px;
+padding: 16px;
+border: 1px solid rgba(255,255,255,0.3);
+}
+.card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.server-tag { font-size: 0.78rem; color: rgba(255,255,255,0.85); letter-spacing: 0.08em; }
+.rank-badge {
+font-size: 1.65rem; font-weight: 900; line-height: 1; padding: 4px 12px;
+border-radius: 8px; letter-spacing: 0.06em; background: rgba(0,0,0,0.58);
+border: 1.5px solid currentColor; text-shadow: 0 0 16px currentColor;
+}
+.card-image-box {
+width: 100%; aspect-ratio: 1 / 1; border-radius: 10px; overflow: hidden;
+background: #1a212b; border: 2px solid rgba(255,255,255,0.35);
+display: flex; align-items: center; justify-content: center; margin-bottom: 14px;
+}
+.card-image-box img { width: 100%; height: 100%; object-fit: cover; }
+.default-avatar { font-size: 4rem; }
+.player-name { font-size: 1.45rem; font-weight: 900; text-align: center; margin: 0 0 6px; word-break: break-word; }
+.player-title { text-align: center; font-size: 0.9rem; font-weight: 700; margin-bottom: 12px; }
+.player-desc {
+font-size: 0.84rem; line-height: 1.55; color: #d6dfec;
+background: rgba(255,255,255,0.06); padding: 10px 12px; border-radius: 8px; margin-bottom: 10px;
+}
+.score-row {
+display: flex; justify-content: space-between; font-size: 0.8rem;
+color: rgba(255,255,255,0.8); padding-top: 6px; border-top: 1px dashed rgba(255,255,255,0.22);
+}
+
+/* 各レア度の色＆超強力オーラ */
+.rank-C { background: linear-gradient(135deg, #ffffff, #e2e8f0, #f8fafc, #cbd5e1); box-shadow: 0 0 40px rgba(255,255,255,0.9), 0 0 90px rgba(255,255,255,0.5); }
+.rank-C .rank-badge, .rank-C .player-title { color: #ffffff; }
+.aura-C { background: radial-gradient(circle, #ffffff 0%, #e2e8f0 45%, transparent 78%); }
+
+.rank-R { background: linear-gradient(135deg, #7ef9ff, #38bdf8, #b8f2ff, #0ea5e9); box-shadow: 0 0 44px rgba(56,189,248,0.95), 0 0 100px rgba(126,249,255,0.58); }
+.rank-R .rank-badge, .rank-R .player-title { color: #7ef9ff; }
+.aura-R { background: radial-gradient(circle, #7ef9ff 0%, #38bdf8 48%, transparent 78%); }
+
+.rank-SR { background: linear-gradient(135deg, #60a5fa, #2563eb, #1d4ed8, #93c5fd); box-shadow: 0 0 48px rgba(37,99,235,1), 0 0 110px rgba(96,165,250,0.68); }
+.rank-SR .rank-badge, .rank-SR .player-title { color: #60a5fa; }
+.aura-SR { background: radial-gradient(circle, #60a5fa 0%, #2563eb 50%, transparent 78%); }
+
+.rank-HR { background: linear-gradient(135deg, #e9d5ff, #a855f7, #6b21a8, #c084fc); box-shadow: 0 0 54px rgba(168,85,247,1), 0 0 125px rgba(192,132,252,0.72); }
+.rank-HR .rank-badge, .rank-HR .player-title { color: #d8b4fe; }
+.aura-HR { background: radial-gradient(circle, #e879f9 0%, #9333ea 50%, transparent 78%); }
+
+.rank-UR { background: linear-gradient(135deg, #fca5a5, #ef4444, #b91c1c, #ff6b6b); box-shadow: 0 0 60px rgba(239,68,68,1), 0 0 135px rgba(248,113,113,0.8); }
+.rank-UR .rank-badge, .rank-UR .player-title { color: #ff7b7b; }
+.aura-UR { background: radial-gradient(circle, #ff6b6b 0%, #ef4444 48%, #991b1b 70%, transparent 82%); }
+
+.rank-LR {
+background: linear-gradient(135deg, #fff7b2, #f59e0b, #fde047, #b45309, #fef08a);
+background-size: 200% 200%;
+animation: goldFlow 2.4s linear infinite;
+box-shadow: 0 0 68px rgba(250,204,21,1), 0 0 150px rgba(245,158,11,0.88);
+}
+.rank-LR .rank-badge, .rank-LR .player-title { color: #fde047; }
+.aura-LR { background: radial-gradient(circle, #fef08a 0%, #facc15 42%, #f59e0b 65%, transparent 82%); }
+@keyframes goldFlow { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+
+.rank-ALR {
+background: linear-gradient(125deg, #ff5f6d, #ffc371, #fff675, #55efc4, #38bdf8, #818cf8, #e879f9, #ff5f6d);
+background-size: 300% 300%;
+animation: rainbowFlow 2.5s linear infinite;
+box-shadow: 0 0 72px rgba(232,121,249,1), 0 0 135px rgba(56,189,248,0.88), 0 0 175px rgba(255,95,109,0.65);
+}
+.rank-ALR .rank-badge,
+.rank-ALR .player-title {
+background: linear-gradient(90deg, #ff7eb3, #fffa65, #55efc4, #74b9ff, #d6a2e8);
+-webkit-background-clip: text; background-clip: text; color: transparent; border-color: #fff; text-shadow: none;
+}
+.aura-ALR {
+background: conic-gradient(from 0deg, #ff5f6d, #ffc371, #fff675, #55efc4, #38bdf8, #818cf8, #e879f9, #ff5f6d);
+animation: spinSlow 4s linear infinite, auraPulse 1.5s ease-in-out infinite alternate;
+}
+@keyframes rainbowFlow { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+.actions { display: flex; gap: 10px; margin-top: 12px; position: relative; z-index: 6; }
+@media (max-width: 480px) { .actions { flex-direction: column; } }
+</style>
+</head>
+<body>
+<button id="sound-btn" class="sound-toggle pixel" onclick="toggleSound()">🔊 音: ON</button>
+<div id="sunburst"></div>
+<div id="shockwave1" class="shockwave"></div>
+<div id="shockwave2" class="shockwave"></div>
+<div id="flash" class="flash-overlay"></div>
+<div id="particle-layer"></div>
+
+<div class="wrap">
+<!-- 1. 設定画面 -->
+<div id="screen-setup" class="panel">
+<h1 class="pixel">24sanサーバー<br>ランク診断</h1>
+<p class="sub">12の質問に答えて、あなたのランクをカード化しよう！<br>（C / R / SR / HR / UR / LR / ALR）</p>
+
+<div class="form-group">
+<label for="input-name">プレイヤー名（MCIDなど）</label>
+<input id="input-name" class="text-input" type="text" maxlength="20" placeholder="例：Steve_24">
+</div>
+
+<div class="form-group">
+<label>カードに表示する画像（任意）</label>
+<label class="upload-area" for="input-img">
+<div id="thumb-box" class="preview-thumb">⛏️</div>
+<div class="upload-text">
+<strong>タップして画像を選択</strong>
+スキンやスクショを選ぶと結果カードに入ります
+</div>
+</label>
+<input id="input-img" type="file" accept="image/*" class="hidden">
+</div>
+
+<button class="btn btn-primary pixel" onclick="startQuiz()">▶ 診断をスタートする</button>
+</div>
+
+<!-- 2. 質問画面 -->
+<div id="screen-quiz" class="panel hidden">
+<div class="progress pixel">
+<span id="q-counter">Q1 / 12</span>
+<div class="bar-bg"><div id="q-bar" class="bar-fill"></div></div>
+</div>
+<h2 id="q-title" class="q-title pixel"></h2>
+<div id="choices" class="choices"></div>
+<div class="back-row">
+<button class="btn btn-ghost" onclick="goBack()">← 前の質問へ</button>
+</div>
+</div>
+
+<!-- 3. 超派手チャージ演出画面 -->
+<div id="screen-loading" class="panel hidden">
+<div class="summon-stage">
+<div class="magic-rings">
+<div id="ring-outer" class="ring ring-outer"></div>
+<div id="ring-mid" class="ring ring-mid"></div>
+<div id="ring-inner" class="ring ring-inner"></div>
+<div id="ring-core" class="ring-core"></div>
+</div>
+<div id="summon-text" class="summon-text pixel">ランク解析中...</div>
+<div class="summon-bar"><div id="summon-bar-inner" class="summon-bar-inner"></div></div>
+</div>
+</div>
+
+<!-- 4. 結果画面 -->
+<div id="screen-result" class="panel hidden">
+<div id="rank-banner" class="rank-banner pixel">★ RANK DETERMINED ★</div>
+<div class="result-stage">
+<div class="rank-card-wrap">
+<div id="card-aura" class="card-aura aura-C"></div>
+<div id="rank-card" class="rank-card rank-C">
+<div class="card-inner">
+<div class="card-top">
+<span class="server-tag pixel">24SAN SERVER</span>
+<span id="res-rank" class="rank-badge pixel">C</span>
+</div>
+<div id="res-img-box" class="card-image-box">
+<span class="default-avatar">⛏️</span>
+</div>
+<div id="res-name" class="player-name pixel">プレイヤー</div>
+<div id="res-title" class="player-title pixel"></div>
+<div id="res-desc" class="player-desc"></div>
+<div class="score-row pixel">
+<span id="res-score">SCORE: 0 / 100</span>
+<span>NO.24</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="actions">
+<button class="btn pixel" onclick="restart()">最初からやり直す</button>
+<button class="btn btn-primary pixel" onclick="copyResult()">結果をコピー</button>
+</div>
+</div>
+</div>
+
+<script>
+const QUESTIONS = [
+{
+q: "ゲーム内通貨「san」は今どれくらい持っている？",
+choices: [
+{ text: "1万san未満（これから稼ぐ！）", pts: 1 },
+{ text: "1万〜10万san", pts: 2 },
+{ text: "10万〜50万san", pts: 4 },
+{ text: "50万〜200万san", pts: 6 },
+{ text: "200万〜500万san", pts: 8 },
+{ text: "500万〜800万san", pts: 9 },
+{ text: "800万〜1000万san以上（大富豪級）", pts: 11 }
+]
+},
+{
+q: "大人数が参加するイベントを主催・経営したことはある？",
+choices: [
+{ text: "ない（参加専・見る専）", pts: 1 },
+{ text: "身内向けのミニ企画ならやったことがある", pts: 3 },
+{ text: "イベントのスタッフ・手伝い経験がある", pts: 4 },
+{ text: "10人以上規模のイベントを主催した", pts: 6 },
+{ text: "30人以上規模の大型イベントを運営した", pts: 8 },
+{ text: "何度も継続してイベントを経営している", pts: 9 },
+{ text: "サーバー全体が盛り上がる超大型イベントを成功させた", pts: 10 }
+]
+},
+{
+q: "ギルド（クラン）での立場と規模は？",
+choices: [
+{ text: "無所属（ソロ活動メイン）", pts: 1 },
+{ text: "小規模ギルドのメンバー", pts: 3 },
+{ text: "大手ギルドのメンバー", pts: 4 },
+{ text: "ギルドの幹部・サブリーダー", pts: 6 },
+{ text: "ギルドリーダー（人数は2〜4人）", pts: 7 },
+{ text: "ギルドリーダー（人数は5〜9人）", pts: 8 },
+{ text: "ギルドリーダー（10人以上の大所帯）", pts: 10 }
+]
+},
+{
+q: "24sanサーバーでの累計プレイ歴はどれくらい？",
+choices: [
+{ text: "1週間〜1ヶ月", pts: 2 },
+{ text: "1ヶ月〜半年", pts: 4 },
+{ text: "半年〜1年", pts: 5 },
+{ text: "1年〜2年", pts: 7 },
+{ text: "2年〜3年", pts: 9 },
+{ text: "それ以上（3年超えの超古参！）", pts: 10 }
+]
+},
+{
+q: "サーバー内でのお店経営やトレードの実績は？",
+choices: [
+{ text: "お店なし（たまに買うだけ）", pts: 1 },
+{ text: "たまに個人間で取引するくらい", pts: 3 },
+{ text: "フリマや小さなお店を出している", pts: 4 },
+{ text: "常連さんがいるショップを経営している", pts: 6 },
+{ text: "複数のショップや取引網を持っている", pts: 8 },
+{ text: "サーバー経済を動かすレベルの大手商人", pts: 10 }
+]
+},
+{
+q: "建築・拠点づくりのこだわり度は？",
+choices: [
+{ text: "仮拠点や豆腐ハウスで十分", pts: 1 },
+{ text: "ちょっとしたマイホームがある", pts: 3 },
+{ text: "実用的な拠点やちょっとした装置がある", pts: 5 },
+{ text: "たくさんの装置がある拠点を作っている", pts: 7 },
+{ text: "見た目にもこだわったおしゃれ建築がある", pts: 6 },
+{ text: "街づくり・大型建築を進めている", pts: 8 },
+{ text: "観光名所・ランドマーク級の巨大建築を作った", pts: 9 }
+]
+},
+{
+q: "戦闘（PvP・装備強化）の立ち位置は？",
+choices: [
+{ text: "戦闘は苦手・ほぼやらない", pts: 1 },
+{ text: "普段のサバイバルで困らないくらい", pts: 3 },
+{ text: "エンチャント済みの実用装備がそろっている", pts: 5 },
+{ text: "たまにPvPをやってみるくらい", pts: 6 },
+{ text: "PvPギルドに入っている", pts: 8 },
+{ text: "サーバーでもトップクラスのPvP実力者", pts: 9 }
+]
+},
+{
+q: "サーバー内での知名度・交流の広さは？",
+choices: [
+{ text: "ほぼソロで活動している", pts: 1 },
+{ text: "よく話すフレンドが1〜3人いる", pts: 3 },
+{ text: "チャットにたまに顔を出すくらい", pts: 4 },
+{ text: "チャットやVCで顔なじみが多い", pts: 6 },
+{ text: "いろんなギルド・グループに知り合いがいる", pts: 8 },
+{ text: "24sanで名前を知らない人はほぼいない", pts: 9 }
+]
+},
+{
+q: "初心者さんや困っている人を見かけたとき、どうする？",
+choices: [
+{ text: "そっと見守る", pts: 1 },
+{ text: "チャットで挨拶だけはする", pts: 2 },
+{ text: "聞かれたら答える", pts: 4 },
+{ text: "アイテムを分けたり案内してあげる", pts: 6 },
+{ text: "初心者向けの拠点やガイドを作ったことがある", pts: 7 },
+{ text: "初心者支援イベントや施設を継続運営している", pts: 8 }
+]
+},
+{
+q: "イン率（ログイン頻度）はどれくらい？",
+choices: [
+{ text: "たまに気が向いたときにIN", pts: 1 },
+{ text: "週に1〜2日くらい", pts: 3 },
+{ text: "週に3〜4日くらい", pts: 4 },
+{ text: "ほぼ毎日1〜2時間くらい", pts: 6 },
+{ text: "毎日ガッツリ長時間IN", pts: 7 },
+{ text: "気づいたら24sanに住んでいる", pts: 8 }
+]
+},
+{
+q: "サーバーのルール作りや治安維持・運営協力に関わったことは？",
+choices: [
+{ text: "特に関わったことはない", pts: 1 },
+{ text: "ルールを守って平和に遊んでいる", pts: 2 },
+{ text: "バグ報告や改善アイデアを出したことがある", pts: 4 },
+{ text: "トラブルの相談や仲介をしたことがある", pts: 6 },
+{ text: "運営のお手伝いをしたことがある", pts: 8 },
+{ text: "サーバーの発展に欠かせないキーパーソン", pts: 9 }
+]
+},
+{
+q: "自分にとって、24sanサーバーでの一番の目標は？",
+choices: [
+{ text: "マイペースにのんびり楽しむ", pts: 1 },
+{ text: "気の合うフレンドを増やす", pts: 3 },
+{ text: "もっとsanを稼ぐ・装備や建築を充実させる", pts: 4 },
+{ text: "有名プレイヤーや人気ショップになる", pts: 6 },
+{ text: "ギルドやイベントを大きくして盛り上げる", pts: 7 },
+{ text: "24sanサーバーに伝説として名を残す", pts: 8 }
+]
+}
+];
+
+const RANKS = [
+{ key: "C", min: 0, max: 24, colors: ["#ffffff", "#cbd5e1"], count: 40, flash: "#f8fafc", burst: "rgba(255,255,255,0.24)", title: "はじまりの冒険者", desc: "まだまだ伸びしろたっぷり！これからの活動次第で一気にランクアップできる期待の星です。" },
+{ key: "R", min: 25, max: 39, colors: ["#7ef9ff", "#38bdf8", "#ffffff"], count: 55, flash: "#7ef9ff", burst: "rgba(126,249,255,0.34)", title: "気鋭のクラフター", desc: "サーバーの空気にも慣れて、自分のプレイスタイルが確立してきた存在。これからさらに活躍の場が広がります。" },
+{ key: "SR", min: 40, max: 54, colors: ["#60a5fa", "#2563eb", "#93c5fd"], count: 70, flash: "#3b82f6", burst: "rgba(59,130,246,0.4)", title: "頼れる中堅プレイヤー", desc: "資産・交流・技術どれも安定感あり。周囲からも信頼され始める実力派です。" },
+{ key: "HR", min: 55, max: 69, colors: ["#d8b4fe", "#a855f7", "#f0abfc"], count: 88, flash: "#c084fc", burst: "rgba(168,85,247,0.42)", title: "サーバーを彩る実力者", desc: "イベント・経済・ギルドのいずれかで確かな爪痕を残している注目の存在です。" },
+{ key: "UR", min: 70, max: 83, colors: ["#fca5a5", "#ef4444", "#fde047"], count: 110, flash: "#ef4444", burst: "rgba(239,68,68,0.48)", title: "名だたるトッププレイヤー", desc: "24sanサーバーでも一目を置かれる存在。実績も影響力もバツグンのトップ層です。" },
+{ key: "LR", min: 84, max: 96, colors: ["#fde047", "#f59e0b", "#ffffff"], count: 140, flash: "#fde047", burst: "rgba(250,204,21,0.5)", title: "伝説の開拓者", desc: "圧倒的なsan・規模・影響力を誇るレジェンド級！サーバーの歴史を動かす主役の一人です。" },
+{ key: "ALR", min: 97, max: 999, colors: ["#ff5f6d", "#ffc371", "#fff675", "#55efc4", "#38bdf8", "#818cf8", "#e879f9"], count: 185, flash: "#e879f9", burst: "rgba(232,121,249,0.5)", title: "24sanの至高なる支配者", desc: "すべてにおいて桁違いの最高峰。24sanサーバーにその名を刻む究極の伝説です。" }
+];
+
+let playerName = "プレイヤー";
+let playerImgData = null;
+let current = 0;
+let answers = [];
+let shuffledOrders = [];
+let lastShareText = "";
+let soundOn = true;
+let audioCtx = null;
+let confettiTimer = null;
+
+function shuffleArray(arr) {
+const copy = [...arr];
+for (let i = copy.length - 1; i > 0; i--) {
+const j = Math.floor(Math.random() * (i + 1));
+[copy[i], copy[j]] = [copy[j], copy[i]];
+}
+return copy;
+}
+
+function toggleSound() {
+soundOn = !soundOn;
+document.getElementById("sound-btn").textContent = soundOn ? "🔊 音: ON" : "🔇 音: OFF";
+}
+
+function playChargeSound() {
+if (!soundOn) return;
+try {
+audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+const osc = audioCtx.createOscillator();
+const gain = audioCtx.createGain();
+osc.type = "triangle";
+osc.frequency.setValueAtTime(160, audioCtx.currentTime);
+osc.frequency.exponentialRampToValueAtTime(1100, audioCtx.currentTime + 2.1);
+gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+gain.gain.exponentialRampToValueAtTime(0.2, audioCtx.currentTime + 2.0);
+gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 2.2);
+osc.connect(gain);
+gain.connect(audioCtx.destination);
+osc.start();
+osc.stop(audioCtx.currentTime + 2.25);
+} catch (e) {}
+}
+
+function playBoomFanfare(rankKey) {
+if (!soundOn) return;
+try {
+audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+const notes = (rankKey === "ALR" || rankKey === "LR")
+? [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98]
+: (rankKey === "UR" || rankKey === "HR")
+? [440, 554.37, 659.25, 880]
+: [392, 523.25, 659.25];
+notes.forEach((freq, i) => {
+const osc = audioCtx.createOscillator();
+const gain = audioCtx.createGain();
+osc.type = "sawtooth";
+const t = audioCtx.currentTime + i * 0.065;
+osc.frequency.setValueAtTime(freq, t);
+gain.gain.setValueAtTime(0.085, t);
+gain.gain.exponentialRampToValueAtTime(0.001, t + 0.72);
+osc.connect(gain);
+gain.connect(audioCtx.destination);
+osc.start(t);
+osc.stop(t + 0.75);
+});
+} catch (e) {}
+}
+
+document.getElementById("input-img").addEventListener("change", (e) => {
+const file = e.target.files[0];
+if (!file) return;
+const reader = new FileReader();
+reader.onload = (ev) => {
+playerImgData = ev.target.result;
+document.getElementById("thumb-box").innerHTML = `<img src="${playerImgData}" alt="preview">`;
+};
+reader.readAsDataURL(file);
+});
+
+function startQuiz() {
+const val = document.getElementById("input-name").value.trim();
+playerName = val || "名無しのクラフター";
+current = 0;
+answers = [];
+// 全ての質問の選択肢をランダムにシャッフル
+shuffledOrders = QUESTIONS.map(q => shuffleArray(q.choices));
+stopEffects();
+document.getElementById("screen-setup").classList.add("hidden");
+document.getElementById("screen-result").classList.add("hidden");
+document.getElementById("screen-loading").classList.add("hidden");
+document.getElementById("screen-quiz").classList.remove("hidden");
+renderQuestion();
+}
+
+function renderQuestion() {
+const q = QUESTIONS[current];
+const choices = shuffledOrders[current];
+document.getElementById("q-counter").textContent = `Q${current + 1} / ${QUESTIONS.length}`;
+document.getElementById("q-bar").style.width = `${((current + 1) / QUESTIONS.length) * 100}%`;
+document.getElementById("q-title").textContent = q.q;
+const box = document.getElementById("choices");
+box.innerHTML = "";
+choices.forEach((c) => {
+const btn = document.createElement("button");
+btn.className = "btn choice-btn";
+btn.textContent = c.text;
+btn.onclick = () => {
+answers[current] = c.pts;
+current++;
+if (current < QUESTIONS.length) {
+renderQuestion();
+} else {
+startRevealSequence();
+}
+};
+box.appendChild(btn);
+});
+}
+
+function goBack() {
+if (current === 0) {
+document.getElementById("screen-quiz").classList.add("hidden");
+document.getElementById("screen-setup").classList.remove("hidden");
+return;
+}
+current--;
+renderQuestion();
+}
+
+function stopEffects() {
+document.getElementById("sunburst").classList.remove("active");
+document.body.classList.remove("shake");
+if (confettiTimer) {
+clearInterval(confettiTimer);
+confettiTimer = null;
+}
+}
+
+function triggerFlash(color) {
+const flash = document.getElementById("flash");
+flash.style.background = color;
+flash.classList.remove("active");
+void flash.offsetWidth;
+flash.classList.add("active");
+}
+
+function startRevealSequence() {
+const rawScore = answers.reduce((a, b) => a + b, 0);
+const maxPossible = QUESTIONS.reduce((sum, q) => sum + Math.max(...q.choices.map(c => c.pts)), 0);
+const normalized = Math.round((rawScore / maxPossible) * 100);
+const rankObj = RANKS.find(r => normalized >= r.min && normalized <= r.max) || RANKS[0];
+
+document.getElementById("screen-quiz").classList.add("hidden");
+document.getElementById("screen-loading").classList.remove("hidden");
+
+const bar = document.getElementById("summon-bar-inner");
+const text = document.getElementById("summon-text");
+const ringOuter = document.getElementById("ring-outer");
+const ringCore = document.getElementById("ring-core");
+
+bar.style.transition = "none";
+bar.style.width = "0%";
+text.textContent = "ランク解析中...";
+ringOuter.style.borderTopColor = "#55e287";
+ringCore.style.boxShadow = "0 0 48px #55e287";
+
+playChargeSound();
+
+requestAnimationFrame(() => {
+bar.style.transition = "width 2.2s cubic-bezier(0.15, 0.85, 0.25, 1)";
+bar.style.width = "100%";
+});
+
+// 3段階の昇格・決定前フラッシュ
+setTimeout(() => {
+text.textContent = "出力上昇…！！";
+ringOuter.style.borderTopColor = "#38bdf8";
+ringCore.style.boxShadow = "0 0 65px #38bdf8";
+triggerFlash("rgba(56,189,248,0.45)");
+}, 750);
+
+setTimeout(() => {
+text.textContent = "臨界突破…！！";
+ringOuter.style.borderTopColor = "#fde047";
+ringCore.style.boxShadow = "0 0 85px #fde047";
+triggerFlash("rgba(250,204,21,0.58)");
+}, 1350);
+
+setTimeout(() => {
+text.textContent = "★ 確定 ★";
+ringOuter.style.borderTopColor = rankObj.flash;
+ringCore.style.boxShadow = `0 0 110px ${rankObj.flash}, 0 0 150px ${rankObj.flash}`;
+triggerFlash(rankObj.flash);
+}, 1900);
+
+// 決定！超ド派手バースト
+setTimeout(() => {
+triggerFlash(rankObj.flash);
+
+const w1 = document.getElementById("shockwave1");
+const w2 = document.getElementById("shockwave2");
+w1.style.borderColor = rankObj.flash;
+w2.style.borderColor = "#ffffff";
+w1.classList.remove("boom");
+w2.classList.remove("boom-delay");
+void w1.offsetWidth;
+w1.classList.add("boom");
+w2.classList.add("boom-delay");
+
+document.body.classList.remove("shake");
+void document.body.offsetWidth;
+document.body.classList.add("shake");
+
+const sunburst = document.getElementById("sunburst");
+sunburst.style.setProperty("--burst-color", rankObj.burst);
+sunburst.classList.add("active");
+
+playBoomFanfare(rankObj.key);
+
+document.getElementById("screen-loading").classList.add("hidden");
+showResult(rankObj, normalized);
+spawnParticles(rankObj.colors, rankObj.count);
+
+// 上位ランクは何度もキラキラ弾ける
+if (["UR", "LR", "ALR"].includes(rankObj.key)) {
+confettiTimer = setInterval(() => {
+spawnParticles(rankObj.colors, 32);
+}, 1600);
+}
+}, 2400);
+}
+
+function showResult(rankObj, normalized) {
+document.getElementById("screen-result").classList.remove("hidden");
+
+const banner = document.getElementById("rank-banner");
+banner.textContent = `★ RANK ${rankObj.key} ★`;
+banner.style.color = rankObj.flash;
+
+const aura = document.getElementById("card-aura");
+aura.className = `card-aura aura-${rankObj.key}`;
+
+const card = document.getElementById("rank-card");
+card.className = `rank-card rank-${rankObj.key}`;
+void card.offsetWidth;
+card.classList.add("reveal");
+
+document.getElementById("res-rank").textContent = rankObj.key;
+document.getElementById("res-name").textContent = playerName;
+document.getElementById("res-title").textContent = rankObj.title;
+document.getElementById("res-desc").textContent = rankObj.desc;
+document.getElementById("res-score").textContent = `SCORE: ${normalized} / 100`;
+
+const imgBox = document.getElementById("res-img-box");
+if (playerImgData) {
+imgBox.innerHTML = `<img src="${playerImgData}" alt="player">`;
+} else {
+imgBox.innerHTML = `<span class="default-avatar">⛏️</span>`;
+}
+
+lastShareText = `【24sanサーバー ランク診断】\nプレイヤー：${playerName}\nランク：${rankObj.key}\n称号：${rankObj.title}\nスコア：${normalized} / 100`;
+}
+
+function spawnParticles(colors, count) {
+const layer = document.getElementById("particle-layer");
+const cx = window.innerWidth / 2;
+const cy = window.innerHeight / 2;
+for (let i = 0; i < count; i++) {
+const p = document.createElement("div");
+p.className = "particle";
+const angle = Math.random() * Math.PI * 2;
+const dist = 140 + Math.random() * Math.max(window.innerWidth, window.innerHeight) * 0.72;
+const size = 6 + Math.random() * 11;
+p.style.width = `${size}px`;
+p.style.height = `${i % 2 === 0 ? size : size * 0.55}px`;
+p.style.borderRadius = i % 3 === 0 ? "50%" : "2px";
+p.style.left = `${cx}px`;
+p.style.top = `${cy}px`;
+p.style.background = colors[i % colors.length];
+p.style.boxShadow = `0 0 10px ${colors[i % colors.length]}`;
+p.style.setProperty("--tx", `${Math.cos(angle) * dist}px`);
+p.style.setProperty("--ty", `${Math.sin(angle) * dist}px`);
+p.style.setProperty("--rot", `${(Math.random() - 0.5) * 960}deg`);
+p.style.animationDuration = `${1.0 + Math.random() * 1.15}s`;
+layer.appendChild(p);
+setTimeout(() => p.remove(), 2250);
+}
+}
+
+function restart() {
+stopEffects();
+document.getElementById("particle-layer").innerHTML = "";
+document.getElementById("screen-result").classList.add("hidden");
+document.getElementById("screen-setup").classList.remove("hidden");
+}
+
+function copyResult() {
+navigator.clipboard.writeText(lastShareText).then(() => {
+alert("診断結果をコピーしました！");
+});
+}
+
+const cardEl = document.getElementById("rank-card");
+cardEl.addEventListener("pointermove", (e) => {
+const rect = cardEl.getBoundingClientRect();
+const x = (e.clientX - rect.left) / rect.width - 0.5;
+const y = (e.clientY - rect.top) / rect.height - 0.5;
+cardEl.style.transform = `rotateY(${x * 18}deg) rotateX(${-y * 18}deg)`;
+});
+cardEl.addEventListener("pointerleave", () => {
+cardEl.style.transform = "rotateY(0deg) rotateX(0deg)";
+});
+</script>
+</body>
+</html>
